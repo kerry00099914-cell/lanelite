@@ -1,0 +1,20 @@
+workflows:
+  ios-unsigned:
+    name: LaneLite IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    scripts:
+      - name: Build unsigned
+        script: |
+          xcodebuild -project LaneLite.xcodeproj -scheme LaneLite \
+            -sdk iphoneos -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package IPA
+        script: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/LaneLite.app Payload/
+          zip -r LaneLite.ipa Payload
+    artifacts:
+      - LaneLite.ipa
