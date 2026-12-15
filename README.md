@@ -28,3 +28,12 @@ iTunes API отдаёт только 30-секундные превью. Для 
 
 Браузер предназначен для открытия обычных веб-страниц и не извлекает аудиопотоки
 из защищённых музыкальных сервисов.
+
+
+## Lane Lite v4 Preview — compatibility and source notes
+
+- Internet Archive results are filtered to records declaring public-domain/CC0, CC BY, or CC BY-SA licensing metadata.
+- Archive audio selection is limited to MP3, M4A, M4B, AAC, and WAV files for better compatibility with AVPlayer on older iOS versions. OGG and FLAC are intentionally excluded.
+- Internet Archive thumbnail URLs use the Archive image service. Some items may not have artwork.
+- iTunes Search API remains the metadata and preview source; iTunes previews are still short previews.
+- This project targets iOS 12.0. Swift syntax parsing is not a substitute for an Xcode build or device test.
