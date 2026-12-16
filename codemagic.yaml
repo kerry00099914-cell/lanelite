@@ -20,11 +20,20 @@ workflows:
         script: |
           APP="build/Build/Products/Release-iphoneos/LaneLite.app/LaneLite"
 
+          echo "========== SWIFTUI REFERENCES IN PROJECT =========="
+          grep -Rni \
+            --include='*.swift' \
+            --include='*.pbxproj' \
+            --include='*.yaml' \
+            --include='*.yml' \
+            'SwiftUI' LaneLite LaneLite.xcodeproj codemagic.yaml || true
+
+          echo "========== LINKER SETTINGS =========="
+          xcodebuild -project LaneLite.xcodeproj -scheme LaneLite \
+            -showBuildSettings | grep -E 'OTHER_LDFLAGS|IPHONEOS_DEPLOYMENT_TARGET'
+
           echo "========== LINKED LIBRARIES =========="
           otool -L "$APP"
-
-          echo "========== SWIFTUI LOAD COMMANDS =========="
-          otool -l "$APP" | grep -B 2 -A 4 -i SwiftUI || true
 
       - name: Package IPA
         script: |
