@@ -1,12 +1,16 @@
 name: Build IPA
+
 on:
   push:
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: macos-15-intel
+
     steps:
       - uses: actions/checkout@v4
+
       - name: Build (unsigned)
         run: |
           xcodebuild -project LaneLite.xcodeproj -scheme LaneLite \
@@ -14,11 +18,21 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build
+
+      - name: Inspect linked frameworks
+        run: |
+          APP="build/Build/Products/Release-iphoneos/LaneLite.app/LaneLite"
+          echo "=== Linked libraries ==="
+          otool -L "$APP"
+          echo "=== SwiftUI load commands ==="
+          otool -l "$APP" | grep -B 2 -A 4 -i SwiftUI || true
+
       - name: Package IPA
         run: |
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/LaneLite.app Payload/
           zip -r LaneLite.ipa Payload
+
       - uses: actions/upload-artifact@v4
         with:
           name: LaneLite-ipa
