@@ -1,6 +1,6 @@
 # Lane Lite — iOS 12
 
-Лёгкий музыкальный плеер на UIKit (iOS 12.0+).
+Лёгкий музыкальный плеер на UIKit (iOS 12.2+).
 
 ## Что умеет
 - поиск музыки (iTunes Search API, без ключей и регистрации);
@@ -28,3 +28,20 @@ iTunes API отдаёт только 30-секундные превью. Для 
 
 Браузер предназначен для открытия обычных веб-страниц и не извлекает аудиопотоки
 из защищённых музыкальных сервисов.
+
+
+## Lane Lite v4 Preview — compatibility and source notes
+
+- Internet Archive results are filtered to records declaring public-domain/CC0, CC BY, or CC BY-SA licensing metadata.
+- Archive audio selection is limited to MP3, M4A, M4B, AAC, and WAV files for better compatibility with AVPlayer on older iOS versions. OGG and FLAC are intentionally excluded.
+- Internet Archive thumbnail URLs use the Archive image service. Some items may not have artwork.
+- iTunes Search API remains the metadata and preview source; iTunes previews are still short previews.
+- This project targets iOS 12.0. Swift syntax parsing is not a substitute for an Xcode build or device test.
+
+## v4.2 (+ v4.1) — iPhone 6 / iOS 12.x compatibility
+- Deployment target 12.2: Swift-рантайм берётся из системы (`/usr/lib/swift`), поэтому нет краша `Library not loaded: @rpath/libswift*.dylib` при запуске.
+- Явный `LD_RUNPATH_SEARCH_PATHS`, только `arm64`, без Bitcode, отключён неявный импорт Concurrency/StringProcessing.
+- Иконка: полный набор размеров для iPhone, без альфа-канала.
+- ATS: разрешены http-медиа и http-страницы во встроенном браузере.
+- Убран force-unwrap URL в браузере (краш на нелатинских адресах).
+- v4.2: сборка без оптимизаций (-Onone) — исключает ссылки на символы Swift, которых нет в рантайме iOS 12; защита от выхода за границы массива в таблице и от NaN в слайдере/перемотке.

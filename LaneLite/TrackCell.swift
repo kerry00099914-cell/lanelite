@@ -11,18 +11,24 @@ final class TrackCell: UITableViewCell {
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
 
-        artView.backgroundColor = UIColor(white: 0.9, alpha: 1)
+        artView.backgroundColor = UIColor(white: 0.14, alpha: 1)
         artView.contentMode = .scaleAspectFill
         artView.clipsToBounds = true
         artView.layer.cornerRadius = 6
         artView.translatesAutoresizingMaskIntoConstraints = false
 
         titleLabel.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
+        titleLabel.textColor = .white
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
 
         artistLabel.font = UIFont.systemFont(ofSize: 14)
-        artistLabel.textColor = .gray
+        artistLabel.textColor = UIColor(white: 0.68, alpha: 1)
         artistLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        backgroundColor = UIColor(white: 0.035, alpha: 1)
+        contentView.backgroundColor = UIColor(white: 0.035, alpha: 1)
+        selectedBackgroundView = UIView()
+        selectedBackgroundView?.backgroundColor = UIColor(white: 0.15, alpha: 1)
 
         contentView.addSubview(artView)
         contentView.addSubview(titleLabel)
@@ -59,7 +65,7 @@ final class TrackCell: UITableViewCell {
     func configure(with track: Track, isCurrent: Bool) {
         titleLabel.text = track.title
         artistLabel.text = track.artist
-        titleLabel.textColor = isCurrent ? UIColor(red: 0.0, green: 0.48, blue: 1.0, alpha: 1) : .black
+        titleLabel.textColor = isCurrent ? .white : UIColor(white: 0.94, alpha: 1)
 
         artworkURL = track.artworkURL
         guard let url = track.artworkURL else { return }
