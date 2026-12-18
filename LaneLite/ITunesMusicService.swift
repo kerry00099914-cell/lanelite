@@ -54,6 +54,7 @@ final class ITunesMusicService: MusicService {
         currentTask?.cancel()
         let task = session.dataTask(with: url) { data, _, error in
             if let nsError = error as NSError?, nsError.code == NSURLErrorCancelled {
+                completion(.success([]))
                 return
             }
             if let error = error {

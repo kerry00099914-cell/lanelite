@@ -2,7 +2,7 @@ import UIKit
 import WebKit
 
 final class PlayerViewController: UIViewController, UITableViewDataSource, UITableViewDelegate, UISearchBarDelegate {
-    private let service: MusicService = ITunesMusicService()
+    private let service: MusicService = CombinedMusicService()
     private let audioPlayer = AudioPlayer()
     private let libraryStore = LibraryStore()
     private var showingLibrary = false
@@ -33,12 +33,34 @@ final class PlayerViewController: UIViewController, UITableViewDataSource, UITab
         super.viewDidLoad()
         title = "Lane Lite"
         navigationItem.rightBarButtonItem = UIBarButtonItem(
-            title: "Ещё", style: .plain,
+            image: LaneTheme.dotsIcon, style: .plain,
             target: self, action: #selector(showMoreMenu))
+        navigationItem.rightBarButtonItem?.accessibilityLabel = "Ещё"
         navigationItem.leftBarButtonItem = UIBarButtonItem(
             title: "☆", style: .plain,
             target: self, action: #selector(toggleCurrentFavorite))
-        view.backgroundColor = .white
+        let starAttributes: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 26),
+            .foregroundColor: UIColor.white
+        ]
+        navigationItem.leftBarButtonItem?.setTitleTextAttributes(starAttributes, for: .normal)
+        navigationItem.leftBarButtonItem?.setTitleTextAttributes(starAttributes, for: .highlighted)
+        view.backgroundColor = LaneTheme.background
+        if let bar = navigationController?.navigationBar {
+            bar.barStyle = .black
+            bar.tintColor = .white
+            bar.isTranslucent = false
+            bar.barTintColor = LaneTheme.background
+            bar.setBackgroundImage(UIImage(), for: .default)
+            bar.shadowImage = UIImage()
+            bar.titleTextAttributes = [.foregroundColor: UIColor.white]
+            bar.prefersLargeTitles = true
+            bar.largeTitleTextAttributes = [
+                .foregroundColor: UIColor.white,
+                .font: UIFont.systemFont(ofSize: 32, weight: .bold)
+            ]
+        }
+        navigationItem.largeTitleDisplayMode = .always
         configureViews()
         bindPlayer()
     }
@@ -47,7 +69,9 @@ final class PlayerViewController: UIViewController, UITableViewDataSource, UITab
 
     private func bindPlayer() {
         audioPlayer.onPlaybackChanged = { [weak self] playing in
-            self?.playButton.setTitle(playing ? "❚❚" : "▶", for: .normal)
+            if let button = self?.playButton {
+                LaneTheme.setPlaying(button, playing: playing, large: false)
+            }
         }
         audioPlayer.onError = { [weak self] message in
             self?.statusLabel.text = message
@@ -66,22 +90,37 @@ final class PlayerViewController: UIViewController, UITableViewDataSource, UITab
 
     private func configureViews() {
         searchBar.placeholder = "Поиск музыки"
+        searchBar.barStyle = .black
+        searchBar.tintColor = .white
+        searchBar.searchBarStyle = .minimal
+        searchBar.backgroundColor = LaneTheme.background
+        searchBar.backgroundImage = UIImage()
+        searchBar.setSearchFieldBackgroundImage(
+            LaneTheme.roundedImage(color: LaneTheme.surface, height: 38, radius: 12), for: .normal)
+        searchBar.searchTextPositionAdjustment = UIOffset(horizontal: 4, vertical: 0)
         searchBar.delegate = self
         searchBar.autocapitalizationType = .none
         searchBar.translatesAutoresizingMaskIntoConstraints = false
 
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.rowHeight = 64
+        tableView.rowHeight = 68
+        tableView.backgroundColor = LaneTheme.background
+        tableView.separatorStyle = .none
+        tableView.tableFooterView = UIView()
+        tableView.indicatorStyle = .white
         tableView.keyboardDismissMode = .onDrag
         tableView.register(TrackCell.self, forCellReuseIdentifier: TrackCell.reuseId)
         tableView.translatesAutoresizingMaskIntoConstraints = false
 
-        panel.backgroundColor = UIColor(white: 0.96, alpha: 1)
+        panel.backgroundColor = LaneTheme.surface
+        panel.layer.cornerRadius = 24
+        panel.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
         panel.translatesAutoresizingMaskIntoConstraints = false
 
         slider.minimumValue = 0
         slider.maximumValue = 1
+        LaneTheme.styleSlider(slider)
         slider.addTarget(self, action: #selector(scrubStarted), for: .touchDown)
         slider.addTarget(self, action: #selector(scrubChanged), for: .valueChanged)
         slider.addTarget(self, action: #selector(scrubEnded), for: [.touchUpInside, .touchUpOutside, .touchCancel])
@@ -89,42 +128,45 @@ final class PlayerViewController: UIViewController, UITableViewDataSource, UITab
 
         [elapsedLabel, durationLabel].forEach {
             $0.font = UIFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular)
-            $0.textColor = .gray
+            $0.textColor = UIColor(white: 0.68, alpha: 1)
             $0.text = "0:00"
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         durationLabel.textAlignment = .right
 
         titleLabel.text = "Ничего не выбрано"
-        titleLabel.font = UIFont.boldSystemFont(ofSize: 17)
+        titleLabel.textColor = .white
+        titleLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
         titleLabel.textAlignment = .center
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
 
         artistLabel.text = "Найдите трек и нажмите на него"
-        artistLabel.textColor = .gray
+        artistLabel.textColor = UIColor(white: 0.68, alpha: 1)
         artistLabel.font = UIFont.systemFont(ofSize: 14)
         artistLabel.textAlignment = .center
         artistLabel.translatesAutoresizingMaskIntoConstraints = false
 
-        prevButton.setTitle("◀◀", for: .normal)
-        playButton.setTitle("▶", for: .normal)
-        nextButton.setTitle("▶▶", for: .normal)
-        [prevButton, playButton, nextButton].forEach {
-            $0.titleLabel?.font = UIFont.systemFont(ofSize: 28)
+        prevButton.setImage(LaneTheme.previousIcon, for: .normal)
+        nextButton.setImage(LaneTheme.nextIcon, for: .normal)
+        [prevButton, nextButton].forEach {
+            $0.tintColor = .white
+            $0.contentEdgeInsets = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
         }
+        LaneTheme.stylePlayButton(playButton, diameter: 56)
+        LaneTheme.setPlaying(playButton, playing: false, large: false)
         prevButton.addTarget(self, action: #selector(prevTapped), for: .touchUpInside)
         playButton.addTarget(self, action: #selector(playTapped), for: .touchUpInside)
         nextButton.addTarget(self, action: #selector(nextTapped), for: .touchUpInside)
 
         let controls = UIStackView(arrangedSubviews: [prevButton, playButton, nextButton])
         controls.axis = .horizontal
-        controls.spacing = 40
+        controls.spacing = 34
         controls.alignment = .center
         controls.translatesAutoresizingMaskIntoConstraints = false
 
-        statusLabel.text = "Введите запрос (iTunes, превью по 30 сек)"
+        statusLabel.text = "Ищите музыку в Internet Archive и iTunes"
         statusLabel.font = UIFont.systemFont(ofSize: 12)
-        statusLabel.textColor = .gray
+        statusLabel.textColor = UIColor(white: 0.68, alpha: 1)
         statusLabel.textAlignment = .center
         statusLabel.numberOfLines = 2
         statusLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -150,7 +192,7 @@ final class PlayerViewController: UIViewController, UITableViewDataSource, UITab
             panel.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             panel.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 
-            slider.topAnchor.constraint(equalTo: panel.topAnchor, constant: 10),
+            slider.topAnchor.constraint(equalTo: panel.topAnchor, constant: 20),
             slider.leadingAnchor.constraint(equalTo: panel.leadingAnchor, constant: 16),
             slider.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -16),
 
@@ -167,7 +209,7 @@ final class PlayerViewController: UIViewController, UITableViewDataSource, UITab
             artistLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
             artistLabel.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
 
-            controls.topAnchor.constraint(equalTo: artistLabel.bottomAnchor, constant: 8),
+            controls.topAnchor.constraint(equalTo: artistLabel.bottomAnchor, constant: 10),
             controls.centerXAnchor.constraint(equalTo: panel.centerXAnchor),
 
             statusLabel.topAnchor.constraint(equalTo: controls.bottomAnchor, constant: 6),
@@ -188,6 +230,8 @@ final class PlayerViewController: UIViewController, UITableViewDataSource, UITab
         statusLabel.text = "Ищу…"
         showingLibrary = false
         showingHistory = false
+        tracks = []
+        tableView.reloadData()
         service.searchTracks(query: query) { [weak self] result in
             DispatchQueue.main.async {
                 guard let self = self else { return }
@@ -295,13 +339,23 @@ final class PlayerViewController: UIViewController, UITableViewDataSource, UITab
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         if showingHistory {
             let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
-            cell.textLabel?.text = historyItems[indexPath.row]
+            cell.backgroundColor = LaneTheme.background
+            cell.imageView?.image = LaneTheme.clockIcon
+            cell.imageView?.tintColor = LaneTheme.secondaryText
+            cell.textLabel?.font = UIFont.systemFont(ofSize: 16, weight: .medium)
+            cell.textLabel?.textColor = .white
+            cell.detailTextLabel?.font = UIFont.systemFont(ofSize: 12)
+            cell.detailTextLabel?.textColor = LaneTheme.secondaryText
+            let pressed = UIView()
+            pressed.backgroundColor = LaneTheme.surface
+            cell.selectedBackgroundView = pressed
+            cell.textLabel?.text = historyItems.indices.contains(indexPath.row) ? historyItems[indexPath.row] : nil
             cell.detailTextLabel?.text = "Повторить поиск"
             cell.accessoryType = .disclosureIndicator
             return cell
         }
         let cell = tableView.dequeueReusableCell(withIdentifier: TrackCell.reuseId, for: indexPath)
-        if let trackCell = cell as? TrackCell {
+        if let trackCell = cell as? TrackCell, tracks.indices.contains(indexPath.row) {
             let track = tracks[indexPath.row]
             trackCell.configure(with: track, isCurrent: track.id == currentTrack?.id)
         }
@@ -311,10 +365,12 @@ final class PlayerViewController: UIViewController, UITableViewDataSource, UITab
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         if showingHistory {
+            guard historyItems.indices.contains(indexPath.row) else { return }
             searchBar.text = historyItems[indexPath.row]
             searchBarSearchButtonClicked(searchBar)
             return
         }
+        guard tracks.indices.contains(indexPath.row) else { return }
         let track = tracks[indexPath.row]
         if track.id == currentTrack?.id, let url = track.streamURL {
             audioPlayer.toggle(url: url)
@@ -417,42 +473,45 @@ private final class LaneNowPlayingViewController: UIViewController {
         self.audioPlayer = audioPlayer
         super.init(nibName: nil, bundle: nil)
         title = "Сейчас играет"
+        navigationItem.largeTitleDisplayMode = .never
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .white
-        artwork.backgroundColor = UIColor(white: 0.94, alpha: 1)
-        artwork.contentMode = .scaleAspectFit
+        view.backgroundColor = LaneTheme.background
+        artwork.backgroundColor = LaneTheme.surface
+        artwork.contentMode = .scaleAspectFill
         artwork.clipsToBounds = true
-        artwork.layer.cornerRadius = 12
+        artwork.layer.cornerRadius = 20
         artwork.translatesAutoresizingMaskIntoConstraints = false
         titleText.text = track.title
-        titleText.font = .boldSystemFont(ofSize: 21)
+        titleText.font = .systemFont(ofSize: 24, weight: .bold)
+        titleText.textColor = .white
         titleText.textAlignment = .center
         titleText.numberOfLines = 2
         titleText.translatesAutoresizingMaskIntoConstraints = false
         artistText.text = track.artist
-        artistText.textColor = .gray
+        artistText.textColor = UIColor(white: 0.68, alpha: 1)
         artistText.font = .systemFont(ofSize: 17)
         artistText.textAlignment = .center
         artistText.translatesAutoresizingMaskIntoConstraints = false
         slider.minimumValue = 0
-        slider.maximumValue = 30
+        slider.maximumValue = 1
+        LaneTheme.styleSlider(slider)
         slider.addTarget(self, action: #selector(startSeeking), for: .touchDown)
         slider.addTarget(self, action: #selector(changeSeeking), for: .valueChanged)
         slider.addTarget(self, action: #selector(endSeeking), for: [.touchUpInside, .touchUpOutside, .touchCancel])
         slider.translatesAutoresizingMaskIntoConstraints = false
         [timeText, durationText].forEach {
             $0.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
-            $0.textColor = .gray
+            $0.textColor = UIColor(white: 0.68, alpha: 1)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         timeText.text = "0:00"
-        durationText.text = "0:30"
+        durationText.text = "0:00"
         durationText.textAlignment = .right
-        playButton.titleLabel?.font = .systemFont(ofSize: 42)
+        LaneTheme.stylePlayButton(playButton, diameter: 76)
         playButton.addTarget(self, action: #selector(togglePlayback), for: .touchUpInside)
         playButton.translatesAutoresizingMaskIntoConstraints = false
         [artwork, titleText, artistText, slider, timeText, durationText, playButton].forEach { view.addSubview($0) }
@@ -507,12 +566,13 @@ private final class LaneNowPlayingViewController: UIViewController {
     }
     @objc private func updatePlaybackUI() {
         let current = audioPlayer.currentTime
-        let total = audioPlayer.duration > 0 ? min(audioPlayer.duration, 30) : 30
+        let rawTotal = audioPlayer.duration
+        let total = (rawTotal.isFinite && rawTotal > 0) ? rawTotal : 1
         slider.maximumValue = Float(total)
         if !seeking { slider.value = Float(min(current, total)) }
         timeText.text = format(current)
         durationText.text = format(total)
-        playButton.setTitle(audioPlayer.isPlaying ? "❚❚" : "▶", for: .normal)
+        LaneTheme.setPlaying(playButton, playing: audioPlayer.isPlaying, large: true)
     }
     private func format(_ seconds: Double) -> String {
         guard seconds.isFinite, seconds >= 0 else { return "0:00" }
@@ -528,13 +588,24 @@ private final class LaneBrowserViewController: UIViewController, WKNavigationDel
     private let web = WKWebView(frame: .zero)
     private let progress = UIProgressView(progressViewStyle: .default)
     private var observation: NSKeyValueObservation?
+    private let lastURLKey = "LaneLite.browser.lastURL.v1"
 
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Браузер"
-        view.backgroundColor = .white
-        address.borderStyle = .roundedRect
-        address.placeholder = "Адрес сайта или поисковый запрос"
+        navigationItem.largeTitleDisplayMode = .never
+        view.backgroundColor = LaneTheme.background
+        address.textColor = .white
+        address.backgroundColor = LaneTheme.surface
+        address.borderStyle = .none
+        address.layer.cornerRadius = 12
+        address.clipsToBounds = true
+        address.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 14, height: 1))
+        address.leftViewMode = .always
+        address.clearButtonMode = .whileEditing
+        address.attributedPlaceholder = NSAttributedString(
+            string: "Адрес сайта или поисковый запрос",
+            attributes: [.foregroundColor: LaneTheme.secondaryText])
         address.autocapitalizationType = .none
         address.autocorrectionType = .no
         address.keyboardType = .URL
@@ -542,7 +613,12 @@ private final class LaneBrowserViewController: UIViewController, WKNavigationDel
         address.delegate = self
         address.translatesAutoresizingMaskIntoConstraints = false
         web.navigationDelegate = self
+        web.isOpaque = false
+        web.backgroundColor = LaneTheme.background
+        web.scrollView.backgroundColor = LaneTheme.background
         web.translatesAutoresizingMaskIntoConstraints = false
+        progress.progressTintColor = .white
+        progress.trackTintColor = LaneTheme.surface
         progress.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(address)
         view.addSubview(progress)
@@ -551,7 +627,7 @@ private final class LaneBrowserViewController: UIViewController, WKNavigationDel
             address.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
             address.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 10),
             address.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -10),
-            address.heightAnchor.constraint(equalToConstant: 36),
+            address.heightAnchor.constraint(equalToConstant: 40),
             progress.topAnchor.constraint(equalTo: address.bottomAnchor, constant: 5),
             progress.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             progress.trailingAnchor.constraint(equalTo: view.trailingAnchor),
@@ -564,7 +640,13 @@ private final class LaneBrowserViewController: UIViewController, WKNavigationDel
             self?.progress.progress = Float(webView.estimatedProgress)
             self?.progress.isHidden = webView.estimatedProgress >= 1
         }
-        load("https://www.apple.com/music/")
+        if let saved = UserDefaults.standard.string(forKey: lastURLKey), let url = URL(string: saved) {
+            address.text = saved
+            web.load(URLRequest(url: url))
+        } else {
+            address.text = ""
+            web.loadHTMLString("<html><body style='background:#000;color:#fff;font-family:-apple-system;text-align:center;padding-top:35vh'><h2>Lane Lite</h2><p>Введите адрес сайта или поисковый запрос</p></body></html>", baseURL: nil)
+        }
     }
     deinit { observation?.invalidate() }
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
@@ -579,8 +661,9 @@ private final class LaneBrowserViewController: UIViewController, WKNavigationDel
         if let parsed = URL(string: query), let scheme = parsed.scheme?.lowercased(),
            (scheme == "https" || scheme == "http"), parsed.host != nil {
             url = parsed
-        } else if query.contains(".") && !query.contains(" ") {
-            url = URL(string: "https://" + query)!
+        } else if query.contains(".") && !query.contains(" "),
+                  let guessed = URL(string: "https://" + query) ?? URL(string: "https://" + (query.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed) ?? query)) {
+            url = guessed
         } else {
             var components = URLComponents(string: "https://www.google.com/search")
             components?.queryItems = [URLQueryItem(name: "q", value: query)]
@@ -588,6 +671,7 @@ private final class LaneBrowserViewController: UIViewController, WKNavigationDel
             url = result
         }
         address.text = url.absoluteString
+        UserDefaults.standard.set(url.absoluteString, forKey: lastURLKey)
         web.load(URLRequest(url: url))
     }
 }
