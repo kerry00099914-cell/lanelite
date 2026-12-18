@@ -11,18 +11,28 @@ final class TrackCell: UITableViewCell {
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
 
-        artView.backgroundColor = UIColor(white: 0.9, alpha: 1)
+        artView.backgroundColor = UIColor(white: 0.12, alpha: 1)
         artView.contentMode = .scaleAspectFill
         artView.clipsToBounds = true
-        artView.layer.cornerRadius = 6
+        artView.layer.cornerRadius = 7
+        artView.layer.borderWidth = 0.5
+        artView.layer.borderColor = UIColor(white: 0.22, alpha: 1).cgColor
         artView.translatesAutoresizingMaskIntoConstraints = false
 
-        titleLabel.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
+        titleLabel.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
+        titleLabel.numberOfLines = 1
+        titleLabel.lineBreakMode = .byTruncatingTail
+        titleLabel.textColor = .white
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
 
-        artistLabel.font = UIFont.systemFont(ofSize: 14)
-        artistLabel.textColor = .gray
+        artistLabel.font = UIFont.systemFont(ofSize: 12, weight: .regular)
+        artistLabel.textColor = UIColor(white: 0.68, alpha: 1)
         artistLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        backgroundColor = UIColor(white: 0.025, alpha: 1)
+        contentView.backgroundColor = UIColor(white: 0.025, alpha: 1)
+        selectedBackgroundView = UIView()
+        selectedBackgroundView?.backgroundColor = UIColor(white: 0.12, alpha: 1)
 
         contentView.addSubview(artView)
         contentView.addSubview(titleLabel)
@@ -31,12 +41,12 @@ final class TrackCell: UITableViewCell {
         NSLayoutConstraint.activate([
             artView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 12),
             artView.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
-            artView.widthAnchor.constraint(equalToConstant: 48),
-            artView.heightAnchor.constraint(equalToConstant: 48),
+            artView.widthAnchor.constraint(equalToConstant: 54),
+            artView.heightAnchor.constraint(equalToConstant: 54),
             artView.topAnchor.constraint(greaterThanOrEqualTo: contentView.topAnchor, constant: 6),
             artView.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor, constant: -6),
 
-            titleLabel.leadingAnchor.constraint(equalTo: artView.trailingAnchor, constant: 12),
+            titleLabel.leadingAnchor.constraint(equalTo: artView.trailingAnchor, constant: 14),
             titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -12),
             titleLabel.bottomAnchor.constraint(equalTo: contentView.centerYAnchor, constant: -1),
 
@@ -59,7 +69,7 @@ final class TrackCell: UITableViewCell {
     func configure(with track: Track, isCurrent: Bool) {
         titleLabel.text = track.title
         artistLabel.text = track.artist
-        titleLabel.textColor = isCurrent ? UIColor(red: 0.0, green: 0.48, blue: 1.0, alpha: 1) : .black
+        titleLabel.textColor = isCurrent ? .white : UIColor(white: 0.94, alpha: 1)
 
         artworkURL = track.artworkURL
         guard let url = track.artworkURL else { return }
