@@ -10,8 +10,14 @@ final class AudioPlayer {
 
     private(set) var currentURL: URL?
     private(set) var isPlaying = false
-    var currentTime: Double { player?.currentTime().seconds ?? 0 }
-    var duration: Double { player?.currentItem?.duration.seconds ?? 0 }
+    var currentTime: Double {
+        let value = player?.currentTime().seconds ?? 0
+        return value.isFinite ? value : 0
+    }
+    var duration: Double {
+        let value = player?.currentItem?.duration.seconds ?? 0
+        return value.isFinite ? value : 0
+    }
 
     var onPlaybackChanged: ((Bool) -> Void)?
     var onError: ((String) -> Void)?
@@ -86,6 +92,7 @@ final class AudioPlayer {
     }
 
     func seek(to seconds: Double) {
+        guard seconds.isFinite, seconds >= 0 else { return }
         player?.seek(to: CMTime(seconds: seconds, preferredTimescale: 600))
     }
 
@@ -114,7 +121,9 @@ final class AudioPlayer {
         }
     }
 
-    private func updateNowPlaying(current: Double, duration: Double) {
+    private func updateNowPlaying(current rawCurrent: Double, duration rawDuration: Double) {
+        let current = rawCurrent.isFinite ? rawCurrent : 0
+        let duration = rawDuration.isFinite ? rawDuration : 0
         MPNowPlayingInfoCenter.default().nowPlayingInfo = [
             MPMediaItemPropertyTitle: nowTitle,
             MPMediaItemPropertyArtist: nowArtist,
@@ -145,6 +154,7 @@ final class AudioPlayer {
     }
 
     @objc private func itemEnded(_ notification: Notification) {
+        guard let item = notification.object as? AVPlayerItem, item === player?.currentItem else { return }
         player?.seek(to: CMTime.zero)
         isPlaying = false
         onPlaybackChanged?(false)
@@ -152,6 +162,7 @@ final class AudioPlayer {
     }
 
     @objc private func itemFailed(_ notification: Notification) {
+        guard let item = notification.object as? AVPlayerItem, item === player?.currentItem else { return }
         let error = notification.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error
         isPlaying = false
         onPlaybackChanged?(false)

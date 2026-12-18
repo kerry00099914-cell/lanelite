@@ -14,6 +14,8 @@
         A1000000000000000000000A = { isa = PBXBuildFile; fileRef = A2000000000000000000000A; };
         A1000000000000000000000B = { isa = PBXBuildFile; fileRef = A2000000000000000000000B; };
         A1000000000000000000000C = { isa = PBXBuildFile; fileRef = A2000000000000000000000C; };
+        A1000000000000000000000D = { isa = PBXBuildFile; fileRef = A2000000000000000000000D; };
+        A1000000000000000000000E = { isa = PBXBuildFile; fileRef = A2000000000000000000000E; };
 
         A20000000000000000000001 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
         A20000000000000000000002 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Track.swift; sourceTree = "<group>"; };
@@ -27,6 +29,8 @@
         A2000000000000000000000A = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ITunesMusicService.swift; sourceTree = "<group>"; };
         A2000000000000000000000B = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageLoader.swift; sourceTree = "<group>"; };
         A2000000000000000000000C = { isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+        A2000000000000000000000D = { isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+        A2000000000000000000000E = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features.swift; sourceTree = "<group>"; };
 
         A30000000000000000000001 = {
             isa = PBXGroup;
@@ -37,7 +41,7 @@
             isa = PBXGroup;
             path = LaneLite;
             sourceTree = "<group>";
-            children = (A20000000000000000000001, A20000000000000000000002, A20000000000000000000003, A20000000000000000000004, A20000000000000000000005, A20000000000000000000006, A20000000000000000000008, A20000000000000000000009, A2000000000000000000000A, A2000000000000000000000B, A2000000000000000000000C,);
+            children = (A20000000000000000000001, A20000000000000000000002, A20000000000000000000003, A20000000000000000000004, A20000000000000000000005, A20000000000000000000006, A20000000000000000000008, A20000000000000000000009, A2000000000000000000000A, A2000000000000000000000B, A2000000000000000000000C, A2000000000000000000000D, A2000000000000000000000E,);
         };
         A30000000000000000000003 = { isa = PBXGroup; name = Products; sourceTree = "<group>"; children = (A20000000000000000000007,); };
 
@@ -67,9 +71,9 @@
             targets = (A40000000000000000000001,);
         };
 
-        A60000000000000000000001 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001, A10000000000000000000002, A10000000000000000000003, A10000000000000000000004, A10000000000000000000005, A10000000000000000000008, A10000000000000000000009, A1000000000000000000000A, A1000000000000000000000B,); runOnlyForDeploymentPostprocessing = 0; };
+        A60000000000000000000001 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001, A10000000000000000000002, A10000000000000000000003, A10000000000000000000004, A10000000000000000000005, A10000000000000000000008, A10000000000000000000009, A1000000000000000000000A, A1000000000000000000000B, A1000000000000000000000E,); runOnlyForDeploymentPostprocessing = 0; };
         A60000000000000000000002 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-        A60000000000000000000003 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A1000000000000000000000C,); runOnlyForDeploymentPostprocessing = 0; };
+        A60000000000000000000003 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A1000000000000000000000C, A1000000000000000000000D,); runOnlyForDeploymentPostprocessing = 0; };
 
         A50000000000000000000002 = { isa = XCConfigurationList; buildConfigurations = (A70000000000000000000001, A70000000000000000000002,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
         A50000000000000000000003 = { isa = XCConfigurationList; buildConfigurations = (A70000000000000000000003, A70000000000000000000004,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
@@ -79,9 +83,24 @@
             buildSettings = {
                 INFOPLIST_FILE = LaneLite/Info.plist;
                 GENERATE_INFOPLIST_FILE = NO;
-                IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+                IPHONEOS_DEPLOYMENT_TARGET = 12.2;
+                LD_RUNPATH_SEARCH_PATHS = "$(inherited) /usr/lib/swift @executable_path/Frameworks";
+                ENABLE_BITCODE = NO;
+                SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+                SWIFT_COMPILATION_MODE = singlefile;
+                GCC_OPTIMIZATION_LEVEL = 0;
+                DEAD_CODE_STRIPPING = NO;
+                STRIP_SWIFT_SYMBOLS = NO;
+                ARCHS = arm64;
+                VALID_ARCHS = arm64;
+                ONLY_ACTIVE_ARCH = NO;
+                CURRENT_PROJECT_VERSION = 4;
+                MARKETING_VERSION = 4.0;
+                ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
+                OTHER_SWIFT_FLAGS = "$(inherited) -Xfrontend -disable-implicit-concurrency-module-import -Xfrontend -disable-implicit-string-processing-module-import";
                 PRODUCT_BUNDLE_IDENTIFIER = com.example.lanelite;
                 PRODUCT_NAME = "$(TARGET_NAME)";
+                ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
                 SWIFT_VERSION = 5.0;
                 TARGETED_DEVICE_FAMILY = 1;
                 SDKROOT = iphoneos;
@@ -93,17 +112,32 @@
             buildSettings = {
                 INFOPLIST_FILE = LaneLite/Info.plist;
                 GENERATE_INFOPLIST_FILE = NO;
-                IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+                IPHONEOS_DEPLOYMENT_TARGET = 12.2;
+                LD_RUNPATH_SEARCH_PATHS = "$(inherited) /usr/lib/swift @executable_path/Frameworks";
+                ENABLE_BITCODE = NO;
+                SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+                SWIFT_COMPILATION_MODE = singlefile;
+                GCC_OPTIMIZATION_LEVEL = 0;
+                DEAD_CODE_STRIPPING = NO;
+                STRIP_SWIFT_SYMBOLS = NO;
+                ARCHS = arm64;
+                VALID_ARCHS = arm64;
+                ONLY_ACTIVE_ARCH = NO;
+                CURRENT_PROJECT_VERSION = 4;
+                MARKETING_VERSION = 4.0;
+                ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
+                OTHER_SWIFT_FLAGS = "$(inherited) -Xfrontend -disable-implicit-concurrency-module-import -Xfrontend -disable-implicit-string-processing-module-import";
                 PRODUCT_BUNDLE_IDENTIFIER = com.example.lanelite;
                 PRODUCT_NAME = "$(TARGET_NAME)";
+                ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
                 SWIFT_VERSION = 5.0;
                 TARGETED_DEVICE_FAMILY = 1;
                 SDKROOT = iphoneos;
                 CODE_SIGN_STYLE = Automatic;
             };
         };
-        A70000000000000000000003 = { isa = XCBuildConfiguration; name = Debug; buildSettings = { SDKROOT = iphoneos; }; };
-        A70000000000000000000004 = { isa = XCBuildConfiguration; name = Release; buildSettings = { SDKROOT = iphoneos; }; };
+        A70000000000000000000003 = { isa = XCBuildConfiguration; name = Debug; buildSettings = { SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 12.2; }; };
+        A70000000000000000000004 = { isa = XCBuildConfiguration; name = Release; buildSettings = { SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 12.2; }; };
     };
     rootObject = A50000000000000000000001;
 }
